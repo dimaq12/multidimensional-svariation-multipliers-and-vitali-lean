@@ -1,0 +1,444 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Functions of bounded s-variation in several variables: atomic decompositions on product grids and Fourier multipliers},
+  pdfauthor={Dmitry Serikov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize\raggedright Lean: #1.\par}\smallskip}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Norm}[1]{\Bigl\lVert#1\Bigr\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\VHK}{V^s_{\mathrm{HK}}}
+\newcommand{\VHKd}{\dot V^s_{\mathrm{HK}}}
+\newcommand{\Rg}{R^\tau_{\mathrm{gr}}}
+\newcommand{\Ar}{A^{\mathrm{rec}}}
+\newcommand{\UMD}{\mathrm{UMD}}
+
+\title[Functions of bounded $s$-variation in several variables]{Functions of bounded $s$-variation in several variables: atomic decompositions on product grids and Fourier multipliers}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 42B15; Secondary 26B30, 42B25, 46B09, 46E40, 68V20}
+\keywords{$s$-variation, Vitali variation, Hardy--Krause variation, Fourier multipliers, UMD spaces, R-boundedness, Rubio de Francia inequality}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+We study Banach-space-valued functions of $d$ variables whose mixed differences over the cells of product grids are uniformly $s$-summable, together with the analogous differences in fewer variables. Every such function is an absolutely convergent series of step functions on product grids whose values have bounded $\ell^\tau$-norms, for every $\tau>s$. The proof compares product grids with arbitrary packings of boxes up to a logarithmic factor, extending a theorem of Friz and Victoir to all dimensions and to Banach spaces. As applications, operator-valued functions of this kind have R-bounded range under a type and cotype condition, and for every $d\ge2$ we construct an elementary symbol whose restriction to every line parallel to an axis has variation at most $2$ yet which is not a Fourier multiplier of $L^p(\R^d)$ for any $p\in[1,\infty)\setminus\{2\}$. These results are formalised in Lean~4. Combining the decomposition with the inequality of Rubio de Francia type of Deng, Lorist and Veraar, we obtain versions in $\R^d$ of their four multiplier theorems, for weights satisfying the Muckenhoupt condition on rectangles; this part is not formalised. For scalar symbols the $L^p$ statements are contained in theorems of Xu and Kr\'ol, apart from the kind of variation.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection*{Background} Let $\Delta$ be the partition of $\R\setminus\{0\}$ into the intervals $\pm[2^k,2^{k+1})$. Coifman, Rubio de Francia and Semmes (\cite{CRS88}; see \cite[Theorem A]{Xu96}) proved that $m\colon\R\to\C$ is a Fourier multiplier of $L^p(\R)$ if its $s$-variations over the intervals of $\Delta$ are uniformly bounded and $\abs{1/p-1/2}<1/s$. The proof has two parts: an inequality of Littlewood--Paley type for arbitrary disjoint intervals~\cite{RdF85}, and the fact that a function of bounded $s$-variation is an absolutely convergent series of step functions with coefficients in the unit ball of $\ell^\tau$, for any $\tau>s$. Xu~\cite{Xu96} extended the theorem to $\R^d$, with a weighted estimate in $L^2$ for $s=2$; see also the survey of Lacey~\cite{Lac07}. In Xu's definition the supremum runs over all partitions of a rectangle into rectangles, and the proof there is an iteration: a function of this kind is a function of bounded $s$-variation of the first variable, with values in a space of functions of the remaining variables.
+
+Weighted versions are due to Kr\'ol. Let $V_q(\Delta^d)$ be the space of all $m\colon\R^d\to\C$ whose $q$-variation norms in the sense of Xu over the dyadic rectangles are uniformly bounded, and let $A^*_p(\R^d)$ be the class of weights which satisfy the condition $A_p$ for all rectangles with sides parallel to the axes. The two parts of \cite[Theorem C]{Kro14}, quoted from the arXiv version, are the following. Let $d\ge2$.
+\begin{enumerate}[label=(K\arabic*),leftmargin=3em]
+\item If $1<q\le2$, then every $m\in V_q(\Delta^d)$ is a Fourier multiplier of $L^p(\R^d,w)$ for all $p\ge q$ and $w\in A^*_{p/q}(\R^d)$.
+\item If $q>2$, the same holds for $2\le p<(\frac12-\frac1q)^{-1}$ and those $w\in A^*_{p/2}(\R^d)$ for which $s_w>(1-p(\frac12-\frac1q))^{-1}$, where $s_w$ is the supremum of the exponents in the reverse H\"older inequalities for $w$.
+\end{enumerate}
+The case $d=1$ is \cite[Theorem A]{Kro14}.
+
+Deng, Lorist and Veraar~\cite{DLV26} proved operator-valued theorems of this type on the line for a large class of Banach spaces: for bounded symbols of bounded $s$-variation \cite[Theorem 5.1]{DLV26}, for symbols with R-bounded range whose homogeneous variations over $\Delta$ are $r$-summable \cite[Theorem 5.2]{DLV26}, and on Besov and Triebel--Lizorkin spaces \cite[Theorems 5.3 and 5.4]{DLV26}. In \cite[Problem 3]{DLV26} they ask for the analogues in $\R^d$ of these four results. Earlier operator-valued theorems with $s>1$ on the line are due to Hyt\"onen and Potapov~\cite{HP06}; see the introduction of \cite{DLV26}.
+
+\subsection*{Results} We use the weaker variation, over product grids only. For $s=1$ grids and arbitrary partitions give the same variation; for $s>1$ they do not \cite[Theorem 1 and Example 1]{FV11}, and the $s$-th power of the variation over grids is not superadditive \cite[Example 2]{FV11}. Therefore neither the reparametrisation of the line by the variation, which is the usual tool for $d=1$, nor Xu's iteration applies directly. An equal dyadic subdivision of the domain does not help either: for $f=\1_{[1/3,1)}$ on $[0,1)$ the difference of two consecutive dyadic approximations has norm one infinitely often.
+
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item (Theorem~\ref{thm:pack}) For $N$ non-overlapping boxes the $\ell^s$-norm of the mixed differences is at most $(2(L+1))^d$ times the variation over grids, if $2N\le2^L$. Hence the $s'$-variation over arbitrary packings is finite for $s'>s$ (Theorem~\ref{thm:controlled}). For $d=2$ and real functions the latter is a theorem of Friz and Victoir~\cite{FV11}.
+\item (Theorem~\ref{thm:emb}) The space of functions of finite Hardy--Krause $s$-variation embeds into an atomic space of exponent $\tau$, for every $\tau>s$, in which the atoms are step functions on \emph{product grids}. This space in turn embeds into the space of functions of finite Hardy--Krause $\tau$-variation.
+\item (Theorem~\ref{thm:rbdd}) If $X$ has cotype $q$, $Y$ has type $t$, $1/r=1/t-1/q$ and $s<r$, then operator-valued functions of finite Hardy--Krause $s$-variation have R-bounded range. For $d=1$ this is contained in \cite[Proposition 3.2]{DLV26}. For functions in the Besov space $B^{d/r}_{r,1}(\R^d;\cL(X,Y))$ the R-boundedness of the range under the same assumption on type and cotype is due to Hyt\"onen and Veraar~\cite{HV09}; those functions are continuous, ours need not be. In \cite{DLV26} it is remarked after Proposition 3.2 that the argument given there extends to $d\ge2$.
+\item (Theorem~\ref{thm:diag}) For $d\ge2$ it does not suffice that the variations in each variable separately are bounded.
+\end{enumerate}
+The definitions and the numbered statements of Sections~\ref{sec:grid}--\ref{sec:diag} are verified in Lean~4 with Mathlib; the names of the formal statements are given after each of them. The remarks and the comments between the statements are not formalised. Section~\ref{sec:mult} is not formalised. There we prove versions in $\R^d$ of the four theorems of \cite{DLV26}. The proofs use, as quoted results, the one-dimensional inequality of Rubio de Francia type of \cite{DLV26}, Littlewood--Paley theory in UMD spaces, and Muckenhoupt's maximal theorem. That atoms on grids suffice is essential: for them the one-dimensional inequality can be used in one variable after another without any additional assumption on the space, whereas for families of disjoint rectangles one would need a vector-valued version of the inequality of Journ\'e~\cite{Jou85}; see \cite[Remark (iii) in Section 2]{Xu96} for this point in the scalar case.
+
+\subsection*{Relation to other work} The iteration over the variables is due to Xu~\cite{Xu96} in the scalar case, and to Kr\'ol~\cite{Kro14} in the scalar case with weights in $A^*_{p/s}$; our Theorem~\ref{thm:A} is a vector-valued version of it, with the variation over grids. For scalar symbols ($X=Y=\C$) the relation is as follows. By Theorem~\ref{thm:controlled} the variation over grids with exponent $s$ dominates Xu's variation with any exponent $q>s$. Since the classes of weights are open, (K1) with $q$ close to $s$ therefore contains the case $X=Y=\C$ of Theorem~\ref{thm:A} and of the weighted statements of Theorem~\ref{thm:B}, for $d\ge2$; see Corollary~\ref{cor:scalar}. The last statement of Theorem~\ref{thm:B} is in this case contained in Xu's theorem. Kr\'ol's theorem contains more: the end point $p=q$, the exponent $q=2$ and, in (K2), exponents $q>2$. New in the scalar case is only that the variation over grids suffices. For the Besov and Triebel--Lizorkin spaces of Theorem~\ref{thm:C} the scalar case follows from (K1) in the same way as Theorem~\ref{thm:C} follows from Theorem~\ref{thm:A}. What is added here to \cite{Xu96,Kro14} is the case of operator-valued symbols.
+
+Theorems of Marcinkiewicz type, that is, for $s=1$, are due to Zimmermann~\cite{Zim89} for scalar symbols on UMD spaces, and to \v Strkalj and Weis~\cite{SW07} and Haller, Heck and Noll~\cite{HHN02} for operator-valued symbols in several variables; see the introduction of \cite{DLV26} and the remarks before Problem 3 there. The proof of Theorem~\ref{thm:B} is that of \cite[Theorem 5.2]{DLV26}, carried out for two decompositions of $\R^d$. That bounds in each variable separately are not sufficient is well known: the indicator function of a disc has this property by Fefferman's theorem~\cite{Fef71}. The proof of Theorem~\ref{thm:diag} is elementary and works for all $d\ge2$; for $p=1$ already $\1_{\{\xi_1>0\}}$ fails. The construction of the test functions there is similar to one in the author's work on the line \cite{Ser26}, where it is shown that the summability condition in \cite[Theorem 5.2]{DLV26} cannot be omitted. We do not know whether Theorems~\ref{thm:pack} and~\ref{thm:controlled} are in the literature for $d\ge3$; for $d=2$ see \cite{FV11}.
+
+\section{Mixed differences, grids and packings}\label{sec:grid}
+
+Let $d\ge1$, let $\alpha$ be a linearly ordered set and $E$ a Banach space (completeness is never used in Sections~\ref{sec:grid}--\ref{sec:rbdd}). For $f\colon\alpha^d\to E$ and $a,b\in\alpha^d$ let
+\[
+\square_{a,b}f=\sum_{T\subseteq\{1,\dots,d\}}(-1)^{\abs T}f(a_T,b_{T^c}),
+\]
+where $(a_T,b_{T^c})$ has the coordinates of $a$ in $T$ and those of $b$ outside. For $d=1$ this is $f(b)-f(a)$.
+\leannote{\lean{faceDiff}, \lean{boxDiff}, \lean{boxDiff_unique}, \lean{boxDiff_eq_sum}, \lean{boxDiff_eq_zero}, \lean{norm_boxDiff_minmax}}
+
+\begin{definition}
+The \emph{Vitali $s$-variation} $[f]_s$, $s>0$, is the supremum of
+\begin{equation}\label{eq:grid}
+\Bigl(\sum_{k\in\{0,\dots,N-1\}^d}\norm{\square_{t(k),t(k+1)}f}^s\Bigr)^{1/s},\qquad t(k)=(t^1_{k_1},\dots,t^d_{k_d}),
+\end{equation}
+over $N$ and all increasing (not necessarily strictly increasing) sequences $t^1,\dots,t^d$ in $\alpha$. A \emph{packing} is a finite family of boxes $(a_j,b_j)$, $a_j\le b_j$ coordinatewise, any two of which are separated in some variable $i$, that is, $b_j^i\le a_{j'}^i$ or $b_{j'}^i\le a_j^i$.
+\end{definition}
+\leannote{\lean{vitaliVar}, \lean{GridBound}, \lean{gridBound_iff}, \lean{exists_grid}, \lean{GridBound.sum_blocks}, \lean{GridBound.norm_boxDiff_le}, \lean{IsPacking}}
+
+\begin{lemma}\label{lem:expand}
+Suppose that for each $i$ there are finitely many pairs $(p^i_c,q^i_c)$, $c\in C$, with $F(b^i)-F(a^i)=\sum_{c\in C}(F(q^i_c)-F(p^i_c))$ for all functions $F$. Then $\square_{a,b}f=\sum_{c\in C^d}\square_{p_c,q_c}f$, where $p_c=(p^1_{c_1},\dots,p^d_{c_d})$ and similarly for $q_c$.
+\end{lemma}
+\begin{proof}
+On a finite set of points $\square_{a,b}f=\sum_x\prod_i(\1_{x_i=b^i}-\1_{x_i=a^i})f(x)$. Insert the hypothesis for the functions $\1_{x_i=\cdot}$ and expand the product.
+\end{proof}
+\leannote{\lean{boxDiff_expand}}
+
+\begin{theorem}\label{thm:pack}
+Let $s\ge1$, let $\alpha$ have a least element, and let $(a_j,b_j)_{j\in J}$ be a packing with $2\abs J\le2^L$. Then
+\[
+\Bigl(\sum_{j\in J}\norm{\square_{a_j,b_j}f}^s\Bigr)^{1/s}\le(2(L+1))^d\,[f]_s .
+\]
+\end{theorem}
+\begin{proof}
+For each $i$ the at most $2^L$ end points $a_j^i,b_j^i$ are the first members of an increasing sequence $t^i_0,t^i_1,\dots$; say $a_j^i=t^i_{u}$ and $b^i_j=t^i_{v}$ with $u\le v<2^L$, where $u$ and $v$ depend on $j$ and $i$. By induction on $L$, the interval $[u,v)$ of integers is the disjoint union of dyadic intervals, at most two of each length $2^l$, $0\le l\le L$: remove the first point if $u$ is odd, the last one if $v$ is odd, and divide by two. By Lemma~\ref{lem:expand}, $\square_{a_j,b_j}f$ is a sum of $(2(L+1))^d$ mixed differences, indexed by the lengths $2^{l_i}$ and the choices of one of the two intervals; missing intervals give zero. Fix the index. The corresponding boxes for different $j$ are cells of the \emph{same} product grid, with steps $2^{l_i}$ in the numbering, and those which are not degenerate are contained in the separated boxes $(a_j,b_j)$. Hence they are different cells, and their contribution is at most $[f]_s$. The assertion follows from Minkowski's inequality.
+\end{proof}
+\leannote{\lean{dyadic_pieces}, \lean{exists_enumeration}, \lean{lp_sum_le}, \lean{packing_log_bound}}
+The least element is not essential: a packing is finite, and one may replace $\alpha$ by the set of all elements which are not smaller than the least of the end points. In the formal versions of this theorem and of the next one it is assumed.
+
+\begin{theorem}\label{thm:controlled}
+Let $1\le s<s'$. There is $K=K(d,s,s')$ such that
+$\sum_{j\in J}\norm{\square_{a_j,b_j}f}^{s'}\le K\,[f]_s^{s'}$ for all $E$, $f$ and all packings.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:pack}, for each $\eps>0$ every subfamily of $n$ boxes satisfies $\sum\norm{\square f}^s\le Cn^{\eps}[f]_s^s$. The smallest of the $n$ terms is at most $Cn^{\eps-1}[f]_s^s$. Remove it and continue: the sum of the powers $s'/s$ is at most $C^{s'/s}[f]_s^{s'}\sum_nn^{-(1-\eps)s'/s}$, which is finite for small $\eps$.
+\end{proof}
+\leannote{\lean{log_absorb}, \lean{sum_rpow_le_of_subsets}, \lean{controlled_variation}}
+
+\begin{remark}
+For $d=2$ and $E=\R$ this is \cite[Theorem 1(ii)]{FV11}, where it is deduced from an inequality of Young type. The example of the covariance of fractional Brownian motion in \cite{FV11} shows that $s'=s$ is not admissible, so that some loss in Theorem~\ref{thm:pack} is necessary. We do not know the optimal power of the logarithm.
+\end{remark}
+
+\begin{lemma}\label{lem:repar}
+Under the assumptions of Theorem~\ref{thm:controlled} there are increasing functions $W_i\colon\alpha\to[0,K[f]_s^{s'}]$, $1\le i\le d$, such that for all $i$ and all boxes
+\[
+\norm{\square_{a,b}f}^{s'}\le W_i(b^i)-W_i(a^i).
+\]
+\end{lemma}
+\begin{proof}
+Let $W_i(x)$ be the supremum of $\sum_j\norm{\square_{a_j,b_j}f}^{s'}$ over the finite families of boxes that are pairwise separated in the variable $i$ and satisfy $b_j^i\le x$. The box $(a,b)$ can be added to any family which is admitted for $x=a^i$.
+\end{proof}
+\leannote{\lean{exists_reparam}}
+
+\section{The atomic decomposition}\label{sec:atoms}
+
+\begin{definition}
+A \emph{grid atom} of exponent $\tau$ is a function $a(x)=c(\varphi_1(x_1),\dots,\varphi_d(x_d))$, where the $\varphi_i\colon\alpha\to\{0,\dots,N-1\}$ are increasing and $\sum_k\norm{c(k)}^\tau\le1$. In other words, $a=\sum_kc(k)\1_{I^1_{k_1}\times\dots\times I^d_{k_d}}$, where $(I^i_n)_n$ is a finite partition of $\alpha$ into order-convex sets; for $\alpha=\R$ these are intervals. Let $\norm f_{\Rg}$ be the infimum of $\sum_n\lambda_n$ over all representations $f=\sum_n\lambda_na_n$, converging at every point, with $\lambda_n\ge0$ and grid atoms $a_n$.
+\end{definition}
+\leannote{\lean{IsGridAtom}, \lean{ordConnected_level}, \lean{isGridAtom_zero}, \lean{gridAtomNorm}}
+Since atoms are bounded by one, the series converge absolutely and uniformly.
+
+\begin{definition}
+For $S\subseteq\{1,\dots,d\}$ let $[f]_{s,S}$ be the supremum, over all positions of the variables outside $S$, of the Vitali $s$-variation of $f$ in the variables of $S$; for $S=\emptyset$ this is $\sup\norm f$. The \emph{Hardy--Krause norm} is $\norm f_{\VHK}=\sum_S[f]_{s,S}$.
+\end{definition}
+\leannote{\lean{faceVar}, \lean{hkNorm}, \lean{enorm_le_hkNorm}}
+
+\begin{theorem}\label{thm:emb}
+Let $d\ge1$ and let $f\colon\alpha^d\to E$, where $\alpha$ is any linearly ordered set.
+\begin{enumerate}[label=(\roman*)]
+\item If $1\le s<\tau$, then $\norm f_{\Rg}\le C\norm f_{\VHK}$ with $C=C(d,s,\tau)$.
+\item If $\tau\ge1$, then $\norm f_{V^\tau_{\mathrm{HK}}}\le3^d\norm f_{\Rg}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) \emph{Reduction.} Adjoin a least element $\bot$ to $\alpha$ and extend $f$ by zero to the points with a coordinate $\bot$. For a cell of a grid in the extended set let $S$ be the set of variables in which its left end point is not $\bot$. If the mixed difference is not zero, it equals the mixed difference of $f$ in the variables of $S$, and in each of the other variables only one position of the cell is possible. Hence the Vitali variation of the extension is at most $\norm f_{\VHK}$. We may therefore assume that $\alpha$ has a least element $\bot$, that $f$ vanishes if a coordinate is $\bot$, and that $V=[f]_s$ satisfies $0<V<\infty$.
+
+\emph{The partitions.} Take $s'=2s$ in Lemma~\ref{lem:repar} and let $w_i=W_i/A$ with $A=(K+1)V^{s'}$, so that $0\le w_i<1$. The cells of generation $n$ in the variable $i$ are the nonempty sets among $\{x:\lfloor2^nw_i(x)\rfloor=k\}$, $0\le k<2^n$. Each lies in one cell of generation $n-1$. Choose a point in every cell, let $\pi^i_n(x)$ be the point chosen in the cell of generation $n$ that contains $x$, and put $\pi^i_{-1}=\bot$. For $n\in\N_0^d$ define
+\[
+g_n(x)=\square_{(\pi^i_{n_i-1}(x_i))_i,\,(\pi^i_{n_i}(x_i))_i}f .
+\]
+This is a step function on the product of the partitions of generations $n_1,\dots,n_d$. By telescoping and Lemma~\ref{lem:expand},
+\begin{equation}\label{eq:tele}
+\sum_{n\in\{0,\dots,M\}^d}g_n(x)=f(\pi^1_M(x_1),\dots,\pi^d_M(x_d)).
+\end{equation}
+
+\emph{Supremum bound.} The points $\pi^i_{n_i-1}(x_i)$ and $\pi^i_{n_i}(x_i)$ lie in one cell of generation $n_i-1$. Hence $\norm{g_n}_\infty^{s'}\le2A2^{-n_i}$ for every $i$, and by taking the geometric mean $\norm{g_n}_\infty\le BV\theta^{\abs n}$ with $\theta=2^{-1/(s'd)}<1$, $\abs n=n_1+\dots+n_d$, $B=(2(K+1))^{1/s'}$.
+
+\emph{Sum over the cells.} If two cells of generation $n_i$ have numbers of the same parity, they have different parents. Thus, for fixed parities in all variables, the intervals between $\pi^i_{n_i-1}$ and $\pi^i_{n_i}$ do not overlap, and they are cells of a grid. So the sum of $\norm{g_n}^s$ over all cells is at most $2^dV^s$.
+
+\emph{Conclusion.} The $\ell^\tau$-norm of the values of $g_n$ is at most $\norm{g_n}_\infty^{1-s/\tau}(2^dV^s)^{1/\tau}\le\lambda_n:=C'V\theta^{(1-s/\tau)\abs n}$, with $C'=C'(d,s,\tau)$, so that $\lambda_n^{-1}g_n$ is a grid atom, and $\sum_n\lambda_n\le CV$. Finally $\abs{w_i(\pi^i_M(x_i))-w_i(x_i)}\le2^{-M}$. If one coordinate is changed at a time, Lemma~\ref{lem:repar} gives convergence of the right side of \eqref{eq:tele} to $f(x)$, for every $x$.
+
+(ii) Let $a$ be a grid atom and consider the mixed difference in the variables of $S$ over a cell. It vanishes unless every $\varphi_i$, $i\in S$, takes different values at the two end points. It is a sum of $2^{\abs S}$ values of $c$, and in each of these the argument determines the cell among those cells where the difference does not vanish. By Minkowski's inequality $[a]_{\tau,S}\le2^{\abs S}$, and $\sum_S2^{\abs S}=3^d$. The general case follows by Minkowski's inequality for series.
+\end{proof}
+\leannote{part (i) is \lean{hardyKrause_embedding}, with \lean{Grounded}, \lean{Grounded.boxDiff_bot}, \lean{Grounded.boxDiff_update}, \lean{groundExt}, \lean{groundExt_coe}, \lean{groundExt_grounded}, \lean{sum_rpow_le_rpow_sum}, \lean{vitaliVar_groundExt_le}, \lean{cell}, \lean{rep}, \lean{parentRep}, \lean{stepCoeff}, \lean{cell_mono}, \lean{cell_lt}, \lean{cell_succ_div}, \lean{abs_sub_le_of_cell}, \lean{rep_spec}, \lean{cell_parentRep}, \lean{abs_step_le}, \lean{sum_step}, \lean{sum_stepCoeff_le}, \lean{norm_boxDiff_rpow_le}, \lean{norm_stepCoeff_rpow_le}, \lean{sum_stepCoeff_eq}, \lean{norm_sub_rpow_le}, \lean{geometric_multi}, \lean{grounded_decomposition}; part (ii) is \lean{hkNorm_le_gridAtomNorm}, with \lean{faceDiff_eq_zero}, \lean{IsGridAtom.grid_sum_le}}
+
+\begin{remark}\label{rem:const}
+The constant obtained in this way is not explicit in the formal statement. For $d=1$ the usual argument gives
+\[
+\norm f_{R^\tau}\le\sup\norm f+\bigl(1-2^{-(1/s-1/\tau)}\bigr)^{-1}[f]_s,
+\]
+since the $s$-th power of the $s$-variation is superadditive: take the partitions of the previous proof with $w(x)$ proportional to the $s$-th power of the variation up to $x$, and let the chosen point of each cell be chosen again in the next generation. An iteration gives the constant $(1+(1-2^{-(1/s-1/\tau)})^{-1})^d$ if the variation over grids is replaced by the norm of $V^s(\R;V^s(\R;\dots))$, which is Xu's setting. For the variation over grids with $d\ge2$ and $s>1$ this argument is not available, and we do not know whether the constant can be chosen of this form.
+\end{remark}
+
+\begin{remark}
+The proof applies without change to functions on a product $\alpha_1\times\dots\times\alpha_d$ of different linearly ordered sets, in particular to a box $J$ in $\R^d$; we write $\norm f_{\VHK(J)}$ for the norm defined with grids in $J$. From the formal statement, which is for $\alpha^d$, the case of a box follows with the additional factor $3^d$, by extension by zero as in the proof of Theorem~\ref{thm:B}.
+\end{remark}
+
+\section{R-boundedness of the range}\label{sec:rbdd}
+
+For $x_1,\dots,x_N$ in a Banach space let $\norm{(x_n)}_{\eps}=(\E\norm{\sum_n\eps_nx_n}^2)^{1/2}$, where the $\eps_n$ are independent random signs. A space $E$ has type $t$ with constant $C$ if $\norm{(x_n)}_\eps\le C(\sum\norm{x_n}^t)^{1/t}$, and cotype $q$ with constant $C$ if $(\sum\norm{x_n}^q)^{1/q}\le C\norm{(x_n)}_\eps$, for all finite sequences. A set $\mathcal T\subseteq\cL(X,Y)$ is R-bounded with constant $C$ if $\norm{(T_nx_n)}_\eps\le C\norm{(x_n)}_\eps$ for all finite sequences in $\mathcal T$ and $X$. By the inequalities of Kahane and Khintchine other moments lead to the same notions with other constants.
+\leannote{\lean{signNorm}, \lean{signNorm_nonneg}, \lean{signNorm_rpow}, \lean{signNorm_sum_le}, \lean{signNorm_smul}, \lean{HasType}, \lean{HasCotype}, \lean{RBounded}}
+
+\begin{theorem}\label{thm:rbdd}
+Let $X$ have cotype $q$ and $Y$ type $t$ with constants $C_X$ and $C_Y$, where $0<t,q<\infty$, and let $1/r=1/t-1/q$ and $1\le s<r<\infty$. If $m\colon\R^d\to\cL(X,Y)$ satisfies $\norm m_{\VHK}<\infty$, then the range of $m$ is R-bounded with constant $C(d,s,r)\,C_XC_Y\norm m_{\VHK}$.
+\end{theorem}
+\begin{proof}
+Let $a$ be a grid atom of exponent $r$ with values $c(k)$, and let $T_n=c(k_n)$. By symmetry one may multiply $\eps_n$ by $\eps'_{k_n}$, with independent signs $\eps'_k$. With $S_k=\sum_{n:k_n=k}\eps_nx_n$, the type of $Y$, H\"older's inequality and the cotype of $X$ give, for fixed $(\eps_n)$,
+\[
+\Bigl(\E'\Norm{\sum_k\eps'_kc(k)S_k}^2\Bigr)^{1/2}\le C_Y\Bigl(\sum_k\norm{c(k)}^t\norm{S_k}^t\Bigr)^{1/t}\le C_YC_X\Bigl(\E'\Norm{\sum_k\eps_k'S_k}^2\Bigr)^{1/2}.
+\]
+Take the mean square over $(\eps_n)$. For series of atoms use the triangle inequality for $\norm\cdot_\eps$, and then Theorem~\ref{thm:emb}(i) with $\tau=r$.
+\end{proof}
+\leannote{\lean{rBounded_range_of_hardyKrause}, with \lean{signNorm_blocks}, \lean{holder_three}, \lean{signNorm_label_le}, \lean{IsGridAtom.rBounded}; the formal statement is for functions on $\beta^d$ with any linearly ordered set $\beta$}
+The estimate for one atom is the theorem of van Gaans~\cite{vG06} on unions of R-bounded sets, for one-point sets; see \cite[Proposition 8.1.20]{HNVW2}. The proof above is the usual one. In \cite[Proposition 3.2]{DLV26} the theorem is used in the same way for $d=1$.
+
+\section{Variation in each variable separately}\label{sec:diag}
+
+Let $(r_k)_{k\ge0}$ be the Rudin--Shapiro sequence: $r_0=1$, $r_{2k}=r_k$, $r_{2k+1}=(-1)^kr_k$. For $d\ge2$ define $m\colon\R^d\to\{-1,0,1\}$ by
+\[
+m(\xi)=\sum_{k=0}^\infty r_k\1_{[k,k+1)}(\xi_1)\1_{[k,k+1)}(\xi_2).
+\]
+\leannote{\lean{shapiro}, \lean{shapiro_two_mul}, \lean{shapiro_two_mul_add_one}, \lean{abs_shapiro}, \lean{diagSymbol}, \lean{abs_diagSymbol_le}, \lean{measurable_diagSymbol}}
+
+\begin{theorem}\label{thm:diag}
+\begin{enumerate}[label=(\roman*)]
+\item For every $i$ and all values of the other variables the function $\xi_i\mapsto m(\xi)$ has total variation at most $2$ on $\R$. Hence its $s$-variation is at most $2$ for every $s\ge1$.
+\item For $1\le p<\infty$, $p\ne2$, there is no constant $C$ such that $\norm{T_mf}_{L^p(\R^d)}\le C\norm f_{L^p(\R^d)}$ for all Schwartz functions $f$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) A line parallel to the first or second axis meets at most one of the squares, and $m$ does not depend on the other variables.
+
+(ii) Let $N=2^n$, let $R(t)=\sum_{k<N}r_ke^{2\pi ikt}$ and $D(t)=\sum_{k<N}e^{2\pi ikt}$. The identity $\abs{R(t)}^2+\abs{R(t+\frac12)}^2=2N$ follows by induction from the parallelogram law. It gives
+\begin{equation}\label{eq:RS}
+\tfrac12N^{p/2}\le\int_0^1\abs R^p\,dt\le(2N)^{p/2}.
+\end{equation}
+Moreover $\abs{D(t)}\ge N/2$ for $0\le t\le1/(8N)$, and $\abs{D(t)}\le\min\{N,1/t,1/(1-t)\}$ on $(0,1)$. Hence
+\begin{equation}\label{eq:Dir}
+\int_0^1\abs D^p\,dt\ge\frac{(N/2)^p}{8N},\qquad\int_0^1\abs D^p\,dt\le\frac{2}{1-a}N^{p-a}\quad(0<a<1,\ a\le p).
+\end{equation}
+
+Let $b$ be a smooth function supported in the open unit cube $(0,1)^d$, $b\neq0$, let $v=e_1+e_2$ and $g=\F^{-1}b$. For real coefficients $(w_k)$ and $\theta\in[0,1]$ let $f_\theta$ be the Schwartz function with $\F f_\theta(\xi)=\sum_{k<N}w_ke^{-2\pi ik\theta}b(\xi-kv)$. Then
+\[
+f_\theta(x)=g(x)\sum_{k<N}w_ke^{2\pi ik(\langle v,x\rangle-\theta)} .
+\]
+Since $m=r_k$ on $kv+(0,1)^d$, the function $T_mf_\theta$ has the same form with $r_kw_k$ in place of $w_k$. By Fubini's theorem and periodicity,
+\[
+\int_0^1\norm{f_\theta}_p^p\,d\theta=\norm g_p^p\int_0^1\Bigl|\sum_{k<N}w_ke^{2\pi ikt}\Bigr|^p\,dt .
+\]
+If $T_m$ were bounded with constant $C$, then $w_k=1$ would give $\int\abs R^p\le C^p\int\abs D^p$, and $w_k=r_k$ would give $\int\abs D^p\le C^p\int\abs R^p$. The first is false for large $n$ if $p<2$, by \eqref{eq:RS} and \eqref{eq:Dir} with $p/2<a<1$, $a\le p$; the second is false if $p>2$.
+\end{proof}
+\leannote{(i) \lean{diagSymbol_line_variation}, \lean{variation_step_le}; (ii) \lean{diagSymbol_not_multiplier}, which is stated for two arbitrary indices of variables, while (i) requires them to be different, with \lean{chr}, \lean{norm_chr}, \lean{chr_add}, \lean{chr_natCast_mul}, \lean{chr_one}, \lean{chr_half}, \lean{continuous_chr}, \lean{trig}, \lean{continuous_trig}, \lean{trig_periodic}, \lean{sum_range_two_mul'}, \lean{shapiro_parallelogram}, \lean{norm_trig_shapiro_sq_le}, \lean{trig_shapiro_shift}, \lean{pMean}, \lean{continuous_trig_rpow}, \lean{pMean_shift}, \lean{pMean_shapiro_le}, \lean{le_pMean_shapiro}, \lean{half_le_norm_dirichlet}, \lean{le_pMean_dirichlet}, \lean{norm_dirichlet_mul_le}, \lean{norm_dirichlet_le}, \lean{pMean_dirichlet_le}, \lean{multiplier}, \lean{integrable_multiplier}, \lean{centre}, \lean{diagDir}, \lean{cubeBump}, \lean{cubeBump_ne_zero}, \lean{testHat}, \lean{contDiff_testHat}, \lean{hasCompactSupport_testHat}, \lean{testFn}, \lean{fourier_testFn}, \lean{testFn_eq}, \lean{hasCompactSupport_cubeBump}, \lean{envelope}, \lean{envelope_apply}, \lean{envelope_ne_zero}, \lean{testFn_apply}, \lean{multiplier_testFn}, \lean{shiftFn}, \lean{norm_shiftFn}, \lean{multiplier_shiftFn}, \lean{lintegral_shiftFn}, \lean{lintegral_envelope_ne_zero}, \lean{lintegral_envelope_ne_top}, \lean{pMean_le_of_bounded}, \lean{two_pow_rpow_unbounded}}
+
+The case $p=\infty$ is not part of the formal statement; it follows by interpolation with the trivial case $p=2$. The indicator function of a half plane $\{\xi_1<\xi_2\}$ has bounded variation on all lines parallel to the axes and infinite Vitali variation, but it is a multiplier for all $1<p<\infty$, since the corresponding operator is, up to constants and the identity, a directional Hilbert transform. Thus infinite mixed variation alone does not exclude boundedness; the proof above makes use of the signs.
+
+\section{Fourier multipliers in \texorpdfstring{$\R^d$}{R\textasciicircum d}}\label{sec:mult}
+
+This section is not formalised. We write $\F$ for the Fourier transform and $T_mf=\F^{-1}(m\F f)$, at first for $X$-valued Schwartz functions $f$ and bounded, strongly measurable $m$; these $f$ are dense in the spaces $L^p(\R^d,w;X)$ below. Functions of finite Hardy--Krause variation are strongly measurable, since by Theorem~\ref{thm:emb}(i) they are uniform limits of step functions. A Banach space $X$ is \emph{$\theta$-intermediate UMD}, $\theta\in(0,1]$, if $X=[Z,H]_\theta$ with a UMD space $Z$ and a Hilbert space $H$. We may and shall assume that $Z\cap H$ is dense in $Z$ and in $H$: the space $[Z,H]_\theta$ does not change if $Z$ and $H$ are replaced by the closures of $Z\cap H$, and these are again a UMD space and a Hilbert space. A weight is a locally integrable function with values in $(0,\infty)$. A weight $w$ on $\R^d$ belongs to $\Ar_p$, $1<p<\infty$, if it satisfies the condition $A_p$ with rectangles parallel to the axes instead of cubes; this is the class denoted by $A^*_p$ in \cite{Kro14}. We use:
+\begin{enumerate}[label=(Q\arabic*),leftmargin=3em]
+\item \cite[Theorem 1.5]{DLV26}: if $X$ is $\theta$-intermediate UMD, $q\in(2/\theta,\infty)$, $p\in(q',\infty)$ and $w\in A_{p/q'}(\R)$, then $\norm{(\sum_I\norm{S_If}_X^q)^{1/q}}_{L^p(w)}\le C\norm f_{L^p(w;X)}$ for all families of disjoint intervals $I\subseteq\R$, where $S_I$ has the symbol $\1_I$ and $C$ depends on $w$ only through an increasing function of its constant.
+\item The Littlewood--Paley estimates $\norm f_{L^p(w;X)}\eqsim\E\norm{\sum_{J\in\Delta}\eps_JS_Jf}_{L^p(w;X)}$ for UMD spaces $X$ and $w\in A_p(\R)$, as quoted in \cite[Section 2]{DLV26}, and the R-boundedness of the set of all $S_I$, $I\subseteq\R$ an interval, on $L^p(w;X)$, with constants depending on $w$ in the same way. The boundedness of the Hilbert transform on $L^p(w;X)$ follows from the first half of (Q2) and Kahane's contraction principle, since $S_{(0,\infty)}=\sum_{J\in\Delta,\,J>0}S_J$; the R-boundedness of the projections $S_I$ then follows in the same way, because $S_{(a,\infty)}$ is a conjugate of $S_{(0,\infty)}$ by multiplication with characters.
+\item Muckenhoupt's theorem on the maximal function on $\R$, and the openness of the classes $A_p(\R)$: for $w\in A_p(\R)$ there is $\eps>0$, depending only on $p$ and the constant of $w$, such that $w\in A_{p-\eps}(\R)$, with a constant which depends only on $p$ and that of $w$; see \cite[Section 2]{DLV26}.
+\end{enumerate}
+
+\begin{lemma}\label{lem:weights}
+Let $1<p<\infty$.
+\begin{enumerate}[label=(\roman*)]
+\item A weight $w$ belongs to $\Ar_p(\R^d)$ if and only if its restrictions to almost all lines parallel to the axes are in $A_p(\R)$ with uniformly bounded constants. The two bounds control each other.
+\item If $w\in\Ar_p$, then the maximal operator $M$ over all rectangles parallel to the axes is bounded on $L^p(\R^d,w)$, and $w\in\Ar_{p-\eps}$ for some $\eps>0$. The norm of $M$, the number $\eps$ and the new constant depend only on $d$, $p$ and the constant of $w$.
+\item Let $1\le s<p_0<\infty$ and let $\mathcal P$ be a family of pairs $(g,h)$ of nonnegative measurable functions on $\R^d$ such that $\norm g_{L^{p_0}(w)}\le C_w\norm h_{L^{p_0}(w)}$ for all $(g,h)\in\mathcal P$ and $w\in\Ar_{p_0/s}$, where $C_w$ is an increasing function of the constant of $w$. Then the same is true, with other constants, for every $p\in(s,\infty)$ and $w\in\Ar_{p/s}$ in place of $p_0$ and $\Ar_{p_0/s}$.
+\end{enumerate}
+\end{lemma}
+These facts are well known. For (i) see Kurtz~\cite[Lemma 2.2]{Kur80} and Garc\'ia-Cuerva and Rubio de Francia~\cite[Chapter IV.6]{GR85}, as quoted in \cite[Section 4]{Kro14}. Part (iii) is the extrapolation theorem of Rubio de Francia; see \cite[Chapter 3]{CMP11}, as quoted in \cite{Kro14} for the same class of weights and in \cite{DLV26} for $d=1$. We include the short proofs.
+\begin{proof}
+(i) and (ii). Let $w\in\Ar_p$, let $I\subseteq\R$ be an interval with rational end points and $K\subseteq\R^{d-1}$ a cube. In the condition $A_p$ for the rectangle $I\times K$ let $K$ shrink to a point $y$. By Lebesgue's theorem the restriction $w(\cdot,y)$ satisfies the condition on $I$ for almost all $y$, with the constant of $w$; since there are countably many $I$, this holds for almost all $y$ and all $I$ simultaneously. The other variables are treated in the same way. Conversely, suppose that the restrictions satisfy the condition uniformly. By Muckenhoupt's theorem and Fubini's theorem the maximal operators $M_i$ in the single variables are bounded on $L^p(w)$, hence so is $M\le M_1\cdots M_d$. To deduce the condition for a rectangle $R$, let $\sigma_k=\min\{w^{1-p'},k\}$ and apply $M$ to $\sigma_k\1_R$. Since $\sigma_k^{p-1}w\le1$, this gives $(\abs R^{-1}\int_R\sigma_k)^p\int_Rw\le\norm M^p\int_R\sigma_k$. Divide by $\int_R\sigma_k$ and let $k\to\infty$. The statement on $\eps$ follows from (Q3) and (i).
+
+(iii) Replacing $(g,h)$ by $(g^s,h^s)$ we may assume that $s=1$. Let $p\in(1,\infty)$, $w\in\Ar_p$ and $0<\norm h_{L^p(w)}<\infty$; if $\norm h_{L^p(w)}=0$, then $g=h=0$ almost everywhere. We may replace $g$ by $\min\{g,n\}\1_{\{\abs x\le n\}}$ and thus assume that $\norm g_{L^p(w)}$ is finite; suppose that it is not zero. By duality choose $u\ge0$ with $\norm u_{L^{p'}(w)}=1$ and $\norm g_{L^p(w)}=\int guw$. The operator $M'v=M(vw)/w$ is bounded on $L^{p'}(w)$, since $w^{1-p'}\in\Ar_{p'}$. Put
+\[
+G=\frac g{\norm g_{L^p(w)}}+\frac h{\norm h_{L^p(w)}},\qquad \rho=\sum_{k=0}^\infty\frac{M^kG}{(2\norm M)^k},\qquad \rho'=\sum_{k=0}^\infty\frac{(M')^ku}{(2\norm{M'})^k} .
+\]
+Then $G\le\rho$, $u\le\rho'$, $\norm\rho_{L^p(w)}\le4$, $\norm{\rho'}_{L^{p'}(w)}\le2$, $M\rho\le2\norm M\rho$ and $M(\rho'w)\le2\norm{M'}\rho'w$. It follows that $W=\rho^{1-p_0}\rho'w$ belongs to $\Ar_{p_0}$, with constant at most $(2\norm M)^{p_0-1}2\norm{M'}$. By H\"older's inequality, the hypothesis for the weight $W$, and $h\le\norm h_{L^p(w)}\rho$,
+\[
+\int guw\le\Bigl(\int g^{p_0}W\Bigr)^{1/p_0}\Bigl(\int\rho\rho'w\Bigr)^{1/p_0'}\le C_W\norm h_{L^p(w)}\int\rho\rho'w\le8C_W\norm h_{L^p(w)} .\qedhere
+\]
+\end{proof}
+
+\subsection{An inequality for product grids}
+
+\begin{lemma}\label{lem:lq}
+Let $X$ be $\theta$-intermediate UMD, $q>2/\theta$ and $0<\theta'<2/q$. Then $\ell^q(X)$ is $\theta'$-intermediate UMD.
+\end{lemma}
+\begin{proof}
+Let $X=[Z,H]_\theta$. As $\theta'<2/q<\theta$, reiteration gives $X=[Z_1,H]_{\theta'}$ with $Z_1=[Z,H]_\eta$ and $\eta=(\theta-\theta')/(1-\theta')$; for $\theta=1$, where $X=H$, take $Z_1=H$. The reiteration formula holds for all interpolation pairs, without an assumption on the density of $Z\cap H$ in $Z_1\cap H$, by a theorem of Cwikel~\cite[(1)]{Cwi78}. The space $Z_1$ is UMD. Define $a$ by $1/q=(1-\theta')/a+\theta'/2$. Since $\theta'/2<1/q<1-\theta'/2$, one has $1<a<\infty$. Hence $\ell^q(X)=[\ell^a(Z_1),\ell^2(H)]_{\theta'}$, and $\ell^a(Z_1)$ is UMD.
+\end{proof}
+
+\begin{proposition}\label{prop:grid}
+Let $X$ be $\theta$-intermediate UMD, $q\in(2/\theta,\infty)$, $p\in(q',\infty)$ and $w\in\Ar_{p/q'}(\R^d)$. There is a constant $C$ such that for all partitions (or disjoint families) $\mathcal I_1,\dots,\mathcal I_d$ of intervals in $\R$
+\[
+\Norm{\Bigl(\sum_{Q\in\mathcal I_1\times\dots\times\mathcal I_d}\norm{S_Qf}_X^q\Bigr)^{1/q}}_{L^p(\R^d,w)}\le C\norm f_{L^p(\R^d,w;X)} .
+\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:weights}(ii) choose $2/\theta<q_1<q_2<\dots<q_d=q$ so close to $q$ that $p>q_1'$ and $w\in\Ar_{p/q_1'}$. Then $p>q_j'$ and $w\in\Ar_{p/q_j'}$ for all $j$. Let $X_0=X$ and $X_j=\ell^{q_j}(\mathcal I_j;X_{j-1})$; we may enumerate $\mathcal I_j$ by $\N$ or by a part of $\N$, so that the constants below do not depend on $\mathcal I_j$. By Lemma~\ref{lem:lq} and induction, $X_j$ is $\theta_j$-intermediate UMD for every $\theta_j<2/q_j$, and $\theta_j$ can be chosen with $2/\theta_j<q_{j+1}$. Apply (Q1) in the variable $x_{j+1}$, for almost all values of the other variables, to functions with values in $X_j$; by Lemma~\ref{lem:weights}(i) the restrictions of $w$ are in $A_{p/q_{j+1}'}(\R)$ with uniformly bounded constants. This gives successively
+\[
+\Norm{\bigl(S^{(d)}_{I_d}\cdots S^{(1)}_{I_1}f\bigr)_{I_1,\dots,I_d}}_{L^p(w;X_d)}\le C\norm f_{L^p(w;X)} .
+\]
+Since $q_j\le q_d$, the norm in $X_d$ dominates the norm in $\ell^{q}(\mathcal I_1\times\dots\times\mathcal I_d;X)$.
+\end{proof}
+
+\subsection{Symbols of bounded variation}
+\begin{theorem}\label{thm:A}
+Let $X$ be $\theta$-intermediate UMD, $Y$ a Banach space, $s\in[1,\frac2{2-\theta})$, $p\in(s,\infty)$ and $w\in\Ar_{p/s}(\R^d)$. If $m\colon\R^d\to\cL(X,Y)$ satisfies $\norm m_{\VHK}<\infty$, then
+\[
+\norm{T_m}_{L^p(\R^d,w;X)\to L^p(\R^d,w;Y)}\le C\norm m_{\VHK},
+\]
+where $C$ depends on $X,p,s,d$ and the constant of $w$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:weights}(ii) choose $\tau\in(s,\min\{p,\frac2{2-\theta}\})$ with $w\in\Ar_{p/\tau}$. Then $\tau'>2/\theta$. Let $a=\sum_Qc_Q\1_Q$ be a grid atom of exponent $\tau$. H\"older's inequality gives $\norm{T_af}_Y\le\sum_Q\norm{c_Q}\norm{S_Qf}_X\le(\sum_Q\norm{S_Qf}_X^{\tau'})^{1/\tau'}$, and Proposition~\ref{prop:grid} with $q=\tau'$ gives $\norm{T_af}_{L^p(w;Y)}\le C\norm f_{L^p(w;X)}$. By Theorem~\ref{thm:emb}(i), $m=\sum\lambda_na_n$ uniformly with $\sum\lambda_n\le C\norm m_{\VHK}$; for Schwartz functions $f$ the series $\sum\lambda_nT_{a_n}f$ converges to $T_mf$ uniformly, because $\F f$ is integrable. No property of $Y$ is used.
+\end{proof}
+
+\begin{corollary}\label{cor:scalar}
+In the theorems of Xu~\cite{Xu96} and Kr\'ol~\cite{Kro14} the variation over all partitions of the dyadic rectangles may be replaced by the variation over product grids, except in the end points. More precisely, let $m\colon\R^d\to\C$, let $1\le s<\infty$ and suppose that the norms $\norm{m|_J}_{\VHK}$ are uniformly bounded over the dyadic rectangles $J\in\Delta^d$.
+\begin{enumerate}[label=(\roman*)]
+\item If $1<p<\infty$ and $\abs{1/p-1/2}<1/s$, then $m$ is a Fourier multiplier of $L^p(\R^d)$.
+\item If $s<2$, $s<p<\infty$ and $w\in\Ar_{p/s}(\R^d)$, then $m$ is a Fourier multiplier of $L^p(\R^d,w)$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:controlled}, applied in the variables of each set $S$, the variations over all partitions with an exponent $q>s$ are uniformly bounded. Although \cite{Xu96,Kro14} use closed dyadic rectangles, the variations over a closed dyadic rectangle are controlled by the norms over the at most $2^d$ rectangles of $\Delta^d$ that meet it, because a mixed difference over a cell with a vertex on a shared face splits into mixed differences in fewer variables on each neighbouring rectangle. In (i) choose $q>s$ with $\abs{1/p-1/2}<1/q$ and use part (i) of the theorem of \cite{Xu96}. In (ii) choose $q\in(s,2]$ with $q<p$ and $w\in\Ar_{p/q}$, by Lemma~\ref{lem:weights}(ii), and use (K1), or \cite[Theorem A]{Kro14} if $d=1$.
+\end{proof}
+Part (ii) is also the case $X=Y=\C$, $t=q=2$, $r=\infty$ of Theorem~\ref{thm:B}(b) below. It contains the scalar case of Theorem~\ref{thm:B}(a) as well, since every $J\in\Delta^d$ lies in one of the rectangles of the partition $\cQ$ which is used there. In the same way (K2) gives a statement for $s\ge2$. The end points $p=s$ and $s=2$ of (K1) cannot be reached in this manner, since an exponent $q>s$ is needed.
+
+\subsection{Dyadic decompositions}
+Let $\VHKd$ be defined by the seminorm $\norm m_{\VHKd}=\sum_{S\ne\emptyset}[m]_{s,S}$, and for a family $\cQ$ of rectangles let $\norm m_{\ell^r(\VHKd(\cQ))}=(\sum_{Q\in\cQ}\norm{m|_Q}^r_{\VHKd(Q)})^{1/r}$, with a supremum for $r=\infty$. Two partitions of $\R^d$ up to null sets are natural: $\Delta^d=\{J_1\times\dots\times J_d:J_i\in\Delta\}$, and the partition $\cQ$ into the $2d$ rectangles
+\[
+\bigl\{\abs{\xi_i}<2^n\ (i<j),\quad\pm\xi_j\in[2^n,2^{n+1}),\quad\abs{\xi_i}<2^{n+1}\ (i>j)\bigr\},\qquad n\in\Z,\ 1\le j\le d .
+\]
+
+\begin{theorem}\label{thm:B}
+Let $\theta\in(0,1]$, $t\in(1,2]$, $q\in[2,\infty)$, $\frac1r=\frac1t-\frac1q$. Let $X$ be $\theta$-intermediate UMD with cotype $q$ and let $Y$ be a UMD space with type $t$. Let $s\in[1,\frac2{2-\theta})$, $p\in(s,\infty)$ and $w\in\Ar_{p/s}(\R^d)$, and let $m\colon\R^d\to\cL(X,Y)$ have R-bounded range. Then $T_m$ is bounded from $L^p(\R^d,w;X)$ to $L^p(\R^d,w;Y)$ in each of the following cases:
+\begin{enumerate}[label=(\alph*)]
+\item $m\in\ell^r(\VHKd(\cQ))$;
+\item $m\in\ell^r(\VHKd(\Delta^d))$, and $X$ and $Y$ have Pisier's contraction property.
+\end{enumerate}
+If moreover $Y$ is $\theta$-intermediate UMD, then $T_m$ is bounded from $L^p(\R^d;X)$ to $L^p(\R^d;Y)$ for all $p\in(1,\infty)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:weights}(iii), applied to the pairs $(\norm{T_mf}_Y,\norm f_X)$ with Schwartz functions $f$, it suffices to consider $p=2$ and $w\in\Ar_{2/s}\subseteq\Ar_2$; note that $s<2$.
+
+\emph{Case} (a). We first show that for every UMD space $E$ and $w\in\Ar_2$
+\begin{equation}\label{eq:LPQ}
+\norm f_{L^2(w;E)}\eqsim\E\Norm{\sum_{Q\in\cQ}\eps_QS_Qf}_{L^2(w;E)} .
+\end{equation}
+For fixed $j$ and a fixed sign, $S_Q$ is the product of $S^{(j)}_{\pm[2^n,2^{n+1})}$ and of projections onto intervals in the other variables. By (Q2) in the variables $i\ne j$ and Fubini's theorem these projections form R-bounded sets, so they can be removed one after another from the random sum, and what remains is estimated by (Q2) in the variable $j$. This proves the upper estimate; the lower one follows by duality, since $E^*$ is UMD and $w^{-1}\in\Ar_2$.
+
+Choose a point $\xi_Q\in Q$ for every $Q$ and write $m=\tilde m+\bar m$ with $\bar m=\sum_Q\1_Qm(\xi_Q)$. The difference $m(\xi)-m(\eta)$ is the sum over $S\ne\emptyset$ of mixed differences of $m$ in the variables of $S$, the others being fixed at $\eta$. Hence $\norm{\tilde m}_{\VHK(Q)}\le2\norm m_{\VHKd(Q)}=:k_Q$. The extension of $\1_Q\tilde m$ by zero has norm at most $3^dk_Q$ in $\VHK(\R^d)$, because in each variable at most two cells of a grid have exactly one end point in the corresponding interval, so that $[\1_Q\tilde m]_{s,S}\le\sum_{S'\subseteq S}2^{\abs{S\setminus S'}}[\tilde m|_Q]_{s,S'}$, and $\sum_{S\supseteq S'}2^{\abs{S\setminus S'}}=3^{d-\abs{S'}}$. By \eqref{eq:LPQ}, the type of $L^2(w;Y)$, Theorem~\ref{thm:A} with $p=2$, H\"older's inequality and the cotype of $L^2(w;X)$,
+\[
+\norm{T_{\tilde m}f}\lesssim\Bigl(\sum_Q\norm{T_{\1_Q\tilde m}S_Qf}^t\Bigr)^{1/t}\lesssim\Bigl(\sum_Qk_Q^t\norm{S_Qf}^t\Bigr)^{1/t}\le\norm{(k_Q)}_{\ell^r}\Bigl(\sum_Q\norm{S_Qf}^q\Bigr)^{1/q}\lesssim\norm{(k_Q)}_{\ell^r}\norm f .
+\]
+The operator $T_{\bar m}$ is bounded by \eqref{eq:LPQ} and the R-boundedness of $\{m(\xi_Q)\}$. To avoid questions of convergence, one first replaces $\tilde m$ and $\bar m$ by the sums over finitely many $Q$ and obtains bounds which do not depend on their number. As $m$ is bounded and $\F f$ is integrable, the corresponding functions converge uniformly for each Schwartz function $f$, and the bounds pass to the limit by Fatou's lemma.
+
+\emph{Case} (b). Applying (Q2) in each variable, one obtains \eqref{eq:LPQ} for $\Delta^d$ with $\eps^1_{J_1}\cdots\eps^d_{J_d}$ in place of $\eps_Q$, where $\eps^1,\dots,\eps^d$ are independent. The type and cotype estimates hold for these sums too, by conditioning on all but one of the sequences and Minkowski's inequality, so that the estimate of $T_{\tilde m}$ remains valid without the contraction property. By this property the products can be replaced by a single family $(\eps_J)_{J\in\Delta^d}$ on both sides, and $T_{\bar m}$ is estimated as before.
+
+\emph{The last statement.} The adjoint of $T_m$ is, up to a reflection, the multiplier with symbol $m(\cdot)^*$ from $L^{p'}(Y^*)$ to $L^{p'}(X^*)$. The space $Y^*$ is $\theta$-intermediate UMD, by the duality theorem for complex interpolation and the reflexivity of UMD spaces, and has cotype $t'$. The space $X^*$ is UMD and has type $q'$, since $X$ is K-convex, and $1/q'-1/t'=1/r$. The adjoints of the operators in an R-bounded set form an R-bounded set, since UMD spaces are K-convex, and the contraction property passes to the duals. The adjoint symbol has the same variations. So $T_m$ is also bounded for $1<p<s'$, and $s<2<s'$.
+\end{proof}
+
+\begin{remark}
+In case (b) with inhomogeneous norms, $m\in\ell^r(\VHK(\Delta^d))$, neither the contraction property nor the R-boundedness of the range is needed, as the proof shows. For $m\in\ell^r(\VHKd(\Delta^d))$ and general spaces, the proof needs the estimate $\E\norm{\sum_{J\in\Delta^d}\eps^1_{J_1}\cdots\eps^d_{J_d}\,m(\xi_J)x_J}\le C\,\E\norm{\sum_{J\in\Delta^d}\eps^1_{J_1}\cdots\eps^d_{J_d}\,x_J}$ for the range.
+\end{remark}
+
+\begin{remark}
+By \cite[Theorem 1.1]{Ser26} the summability over $\Delta^d$ cannot be omitted, for any $d$. There a symbol $\mu\colon\R\to\cL(\ell^q)$, $2<q<\infty$, with R-bounded range is constructed whose $s$-variations over the intervals of $\Delta$ are, for every $s\ge1$, $\rho$-summable for every $\rho>r$, $1/r=1/2-1/q$, and for which $T_\mu$ is not bounded on $L^p(\R;\ell^q)$ for any $p$. The symbol $\mu(\xi_1)\1_{[1,2)}(\xi_2)\cdots\1_{[1,2)}(\xi_d)$ has the corresponding properties with respect to $\Delta^d$: on a rectangle of $\Delta^d$ it depends on $\xi_1$ only, and on functions $f_1(x_1)g(x_2,\dots,x_d)$ with $\F g$ supported in $[1,2)^{d-1}$ the multiplier acts on $f_1$ only. So $r$ is optimal for these spaces. The space $\ell^q$ is intermediate UMD with type $2$ and cotype $q$, and it has the contraction property.
+\end{remark}
+
+\subsection{Besov and Triebel--Lizorkin spaces}
+Let $\varphi_0,\varphi_1,\dots$ be an inhomogeneous Littlewood--Paley sequence on $\R^d$, $\F\varphi_n$ being supported in $\{2^{n-1}\le\abs\xi\le\frac32 2^n\}$ for $n\ge1$ and equal to $\F\varphi_1(2^{-n+1}\cdot)$, with $\sum_n\F\varphi_n=1$. Define $B^\alpha_{p,q}(\R^d,w;X)$ and $F^\alpha_{p,q}(\R^d,w;X)$ by the norms of $(2^{n\alpha}\varphi_n*f)_{n\ge0}$ in $\ell^q(L^p(w;X))$ and $L^p(w;\ell^q(X))$. Let $\cQ_+$ consist of the cube $(-1,1)^d$ and the rectangles of $\cQ$ with $n\ge0$.
+
+\begin{theorem}\label{thm:C}
+Let $X$ be $\theta$-intermediate UMD, $Y$ a Banach space, $s\in[1,\frac2{2-\theta})$, $p\in(s,\infty)$, $\alpha\in\R$ and $w\in\Ar_{p/s}(\R^d)$, and suppose that $C_m=\sup_{Q\in\cQ_+}\norm{m|_Q}_{\VHK(Q)}<\infty$. Then $T_m$ is bounded
+\begin{enumerate}[label=(\roman*)]
+\item from $B^\alpha_{p,q}(\R^d,w;X)$ to $B^\alpha_{p,q}(\R^d,w;Y)$ for $1\le q\le\infty$;
+\item from $F^\alpha_{p,q}(\R^d,w;X)$ to $F^\alpha_{p,q}(\R^d,w;Y)$ for $s<q<\infty$,
+\end{enumerate}
+with norm at most $C\,C_m$. Here $T_mf=\sum_nT_{m\F\varphi_n}(\sum_{\abs j\le1}\varphi_{n+j}*f)$, with $\varphi_{-1}=0$; the series converges in the sense of distributions.
+\end{theorem}
+\begin{proof}
+(i) Let $m_n=m\,\F\varphi_n$. As $\varphi_n*T_mf=\sum_{\abs j\le1}T_{m_n}(\varphi_{n+j}*f)$, it suffices to bound $T_{m_n}$ from $L^p(w;X)$ to $L^p(w;Y)$ uniformly in $n$. The support of $\F\varphi_n$ is covered by a number of rectangles $Q\in\cQ_+$ which depends only on $d$, and their sides have lengths at most $2^{n+2}$. By Theorem~\ref{thm:A}, in which $Y$ is arbitrary, and the remark on extension by zero in the previous proof, it is enough that
+\begin{equation}\label{eq:leib}
+\norm{gh}_{\VHK(Q)}\le C\,\norm h_{\VHK(Q)}\sup_{A}\ell^{\abs A}\norm{\partial^Ag}_\infty
+\end{equation}
+for scalar smooth $g$ on a rectangle $Q$ with sides at most $\ell$, where $\partial^A=\prod_{i\in A}\partial_i$. By the product rule, the mixed difference of $gh$ over a cell in the variables of $S$ is a sum over $A\subseteq S$ of terms in which $g$ is differenced in the variables of $A$, $h$ in those of $S\setminus A$, and the remaining variables are at end points. The first factor is at most $\norm{\partial^Ag}_\infty$ times the product of the sides $\ell_i$, $i\in A$, of the cell. For fixed sides in $A$, the sum of the $s$-th powers of the second factor over the cells in $S\setminus A$ is at most $\norm h_{\VHK(Q)}^s$, and $\sum\prod_{i\in A}\ell_i^s\le\ell^{s\abs A}$, as $s\ge1$. This proves \eqref{eq:leib}.
+
+(ii) For $f\in F^\alpha_{p,q}(\R^d,w;X)$ the sums $\sum_{n\le N}\varphi_n*f$ converge to $f$ by dominated convergence, since $p,q<\infty$, and each of them can be approximated by Schwartz functions, because convolution with $\varphi_n$ is bounded on $L^p(w;X)$. So it suffices to consider Schwartz functions $f$. Apply Lemma~\ref{lem:weights}(iii) to the pairs of \emph{scalar} functions
+\[
+g=\norm{(2^{n\alpha}\varphi_n*T_mf)_{n\ge0}}_{\ell^q(Y)},\qquad h=\norm{(2^{n\alpha}\varphi_n*f)_{n\ge0}}_{\ell^q(X)} .
+\]
+With $p_0=q>s$ the hypothesis of the lemma is the boundedness of $T_m$ from $F^\alpha_{q,q}(\R^d,w;X)$ to $F^\alpha_{q,q}(\R^d,w;Y)$ for all $w\in\Ar_{q/s}$. By Fubini's theorem $F^\alpha_{q,q}=B^\alpha_{q,q}$ with equal norms, for every Banach space, so that this is contained in (i).
+\end{proof}
+
+\begin{remark}
+In \cite[Theorems 5.3 and 5.4]{DLV26} the space $Y$ is assumed to be UMD. The proof above, which follows the one given there, does not need this. The geometry of $X$ enters through Theorem~\ref{thm:A} only, that is, through (Q1). For the space $Y$ one uses the triangle inequality and the boundedness of convolutions with $\varphi_n$, which holds in every Banach space by domination by the maximal function. In (ii) no vector-valued maximal inequality or square function estimate is needed; the extrapolation concerns scalar functions, and the condition $q>s$ comes from it.
+\end{remark}
+
+\begin{remark}
+The condition on rectangles cannot be replaced by the condition on cubes. Theorem~\ref{thm:A} applies to the symbols $\1_{\{\xi_i>0\}}$, and the Hilbert transform in the variable $x_i$ is bounded on $L^p(\R^d,w)$ only if the restrictions of $w$ to almost all lines parallel to the $i$-th axis are in $A_p(\R)$ with uniformly bounded constants. By Lemma~\ref{lem:weights}(i), for $s=1$ the class $\Ar_p$ is therefore necessary. For $s>1$ we do not know whether $\Ar_{p/s}$ is necessary.
+\end{remark}
+
+\section{Formalisation}
+The Lean development uses Lean~4.36.0 and Mathlib (revision \texttt{fc4f59e}); it is available at \url{https://github.com/dimaq12/multidimensional-svariation-multipliers-and-vitali-lean}. The modules are \texttt{BoxDifference}, \texttt{GridVariation}, \texttt{Packing}, \texttt{Controlled}, \texttt{Decomposition}, \texttt{HardyKrause}, \texttt{RBoundedRange}, \texttt{ShapiroSequence} and \texttt{DiagonalMultiplier}. All declarations depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The variation, the Hardy--Krause norm and the atomic norm are defined with values in $[0,\infty]$, and the atomic norm is $\infty$ if there is no representation. The variables form a finite nonempty index set, and all functions are defined on $\beta^d$ for a linearly ordered set $\beta$, which includes $\beta=\R$; no measurability is assumed in Sections~\ref{sec:grid}--\ref{sec:rbdd}. In Section~\ref{sec:rbdd} the spaces are real normed spaces and the operators real-linear; complex spaces are covered by restriction of scalars. In Theorem~\ref{thm:diag} the operator $T_m$ is defined on Schwartz functions by an absolutely convergent integral.
+
+The library uses Mathlib only. Tau~Ceti~\cite{TauCeti} (revision \texttt{a6aa384}, 22 December 2026) contains the estimate for unions of R-bounded families under type and cotype \cite[Proposition 8.1.20]{HNVW2} (\texttt{RBounded/Union.lean}), the estimate for sums of families (\texttt{RBounded/Series.lean}), and the restriction of Fourier multipliers on $\R^d$ to lattices (\texttt{Fourier/Multiplier/TorusRestriction.lean}). The first two are the two steps of the proof of Theorem~\ref{thm:rbdd}, and the third contains the comparison of trigonometric polynomials in the proof of Theorem~\ref{thm:diag}(ii). These files are not used here. Functions of bounded $s$-variation in several variables and the Rudin--Shapiro sequence do not occur there. The union estimate is also formalised in \cite{Ser26R}, and the Rudin--Shapiro polynomials and the test functions of Section~\ref{sec:diag}, in one variable, in \cite{Ser26}.
+
+\begin{thebibliography}{99}
+\bibitem{CRS88} R. Coifman, J. L. Rubio de Francia and S. Semmes, \emph{Multiplicateurs de Fourier de $L^p(\mathbf R)$ et estimations quadratiques}, C. R. Acad. Sci. Paris S\'er. I Math. \textbf{306} (1988), 351--354.
+\bibitem{CMP11} D. V. Cruz-Uribe, J. M. Martell and C. P\'erez, \emph{Weights, extrapolation and the theory of Rubio de Francia}, Oper. Theory Adv. Appl. \textbf{215}, Birkh\"auser, 2011.
+\bibitem{Cwi78} M. Cwikel, \emph{Complex interpolation spaces, a discrete definition and reiteration}, Indiana Univ. Math. J. \textbf{27} (1978), 1005--1009.
+\bibitem{DLV26} C. Deng, E. Lorist and M. Veraar, \emph{Operator-valued Fourier multipliers of bounded $s$-variation}, arXiv:2601.04803 (2026).
+\bibitem{Fef71} C. Fefferman, \emph{The multiplier problem for the ball}, Ann. of Math. (2) \textbf{94} (1971), 330--336.
+\bibitem{FV11} P. Friz and N. Victoir, \emph{A note on higher dimensional $p$-variation}, Electron. J. Probab. \textbf{16} (2011), 1880--1899.
+\bibitem{GR85} J. Garc\'ia-Cuerva and J. L. Rubio de Francia, \emph{Weighted norm inequalities and related topics}, North-Holland Math. Stud. \textbf{116}, North-Holland, 1985.
+\bibitem{HHN02} R. Haller, H. Heck and A. Noll, \emph{Mikhlin's theorem for operator-valued Fourier multipliers in $n$ variables}, Math. Nachr. \textbf{244} (2002), 110--130.
+\bibitem{HNVW2} T. Hyt\"onen, J. van Neerven, M. Veraar and L. Weis, \emph{Analysis in Banach spaces. Volume II: Probabilistic methods and operator theory}, Ergeb. Math. Grenzgeb. (3) \textbf{67}, Springer, Cham, 2017.
+\bibitem{HP06} T. Hyt\"onen and D. Potapov, \emph{Vector-valued multiplier theorems of Coifman--Rubio de Francia--Semmes type}, Arch. Math. (Basel) \textbf{87} (2006), 245--254.
+\bibitem{HV09} T. Hyt\"onen and M. Veraar, \emph{R-boundedness of smooth operator-valued functions}, Integral Equations Operator Theory \textbf{63} (2009), 373--402, \href{https://doi.org/10.1007/s00020-009-1663-4}{doi:10.1007/s00020-009-1663-4}.
+\bibitem{Jou85} J.-L. Journ\'e, \emph{Calder\'on--Zygmund operators on product spaces}, Rev. Mat. Iberoamericana \textbf{1} (1985), no. 3, 55--91.
+\bibitem{Kro14} S. Kr\'ol, \emph{Fourier multipliers on weighted $L^p$ spaces}, Math. Res. Lett. \textbf{21} (2014), no. 4, 807--830; arXiv:1403.4477.
+\bibitem{Kur80} D. S. Kurtz, \emph{Littlewood--Paley and multiplier theorems on weighted $L^p$ spaces}, Trans. Amer. Math. Soc. \textbf{259} (1980), 235--254.
+\bibitem{Lac07} M. T. Lacey, \emph{Issues related to Rubio de Francia's Littlewood--Paley inequality}, NYJM Monographs \textbf{2} (2007); arXiv:math/0306417.
+\bibitem{RdF85} J. L. Rubio de Francia, \emph{A Littlewood--Paley inequality for arbitrary intervals}, Rev. Mat. Iberoamericana \textbf{1} (1985), no. 2, 1--14.
+\bibitem{Ser26} D. Serikov, \emph{Fourier multipliers of bounded $s$-variation: necessity of the decay condition}, release \texttt{v1.0.0}, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.25546656}{doi:10.5281/zenodo.25546656}.
+\bibitem{Ser26R} D. Serikov, \emph{Unions of R-bounded families, rank-one operators, and an explicit constant in the operator-valued Mihlin theorem on the circle}, release \texttt{v1.0.0}, 2026, \url{https://github.com/dimaq12/rboundedness-union-geometry-and-dyadic-mihlin-lean}.
+\bibitem{SW07} \v Z. \v Strkalj and L. Weis, \emph{On operator-valued Fourier multiplier theorems}, Trans. Amer. Math. Soc. \textbf{359} (2007), 3529--3547.
+\bibitem{TauCeti} The Tau Ceti Contributors, \emph{TauCeti}, Lean~4 library, \url{https://github.com/TauCetiProject/TauCeti}, revision \texttt{a6aa384}, 22 December 2026.
+\bibitem{vG06} O. van Gaans, \emph{On R-boundedness of unions of sets of operators}, in: Partial Differential Equations and Functional Analysis, Oper. Theory Adv. Appl. \textbf{168}, Birkh\"auser, 2006, 97--111.
+\bibitem{Xu96} Q. Xu, \emph{Fourier multipliers for $L_p(\mathbf R^n)$ via $q$-variation}, Pacific J. Math. \textbf{176} (1996), 287--296.
+\bibitem{Zim89} F. Zimmermann, \emph{On vector-valued Fourier multiplier theorems}, Studia Math. \textbf{93} (1989), 201--222.
+\end{thebibliography}
+\end{document}

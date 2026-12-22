@@ -1,0 +1,85 @@
+{
+  "packing_indices_used_and_allowed": [
+    36,
+    100
+  ],
+  "packing_over_grid_max": 1.1886006228036696,
+  "packing_over_grid_max_exponent_one": 1.0000000000000002,
+  "superadditivity_defect": 1.158931673148539,
+  "superadditivity_defect_exponent_one": 1.0000000000000004,
+  "adapted_level_ratio": 0.5744419475527138,
+  "equal_partition_levels_of_a_step": [
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0
+  ],
+  "shapiro_flatness": 1.0,
+  "growth_exponent_measured_and_predicted": {
+    "1.250": [
+      0.28151431237916386,
+      0.30000000000000004
+    ],
+    "1.333": [
+      0.24027608680590604,
+      0.25
+    ],
+    "3.000": [
+      0.16668225485304788,
+      0.16666666666666669
+    ],
+    "4.000": [
+      0.2500410938220966,
+      0.25
+    ],
+    "6.000": [
+      0.3333882354234638,
+      0.33333333333333337
+    ]
+  },
+  "line_variation_max": 2.0,
+  "mixed_variation_per_square": [
+    2.935660171779821,
+    3.351713562373095,
+    3.2945752147247767,
+    3.398588562373095
+  ],
+  "extension_by_zero_ratio": 9.000000000000002,
+  "checks": {
+    "packing_pieces_add_up": true,
+    "packing_pieces_are_cells_of_grids": true,
+    "packings_can_exceed_grids": true,
+    "grid_variation_not_superadditive": true,
+    "adapted_partitions_decay": true,
+    "equal_partitions_no_decay": true,
+    "shapiro_flat": true,
+    "growth_exponent": true,
+    "line_variation_at_most_two": true,
+    "mixed_variation_grows": true,
+    "extension_by_zero_at_most_9": true,
+    "one_parameter_partition": true,
+    "product_rule": true
+  },
+  "controls_rejected": {
+    "packing_pieces_level_left_out": true,
+    "packing_with_overlapping_boxes": true,
+    "packings_can_exceed_grids_exponent_one": true,
+    "grid_variation_not_superadditive_exponent_one": true,
+    "equal_partitions_decay": true,
+    "adapted_partitions_no_decay": true,
+    "constant_signs_flat": true,
+    "growth_exponent_shifted": true,
+    "line_variation_equal_indices": true,
+    "mixed_variation_of_one_square_grows": true,
+    "extension_by_zero_at_most_8": true,
+    "one_parameter_partition_smaller_rectangles": true,
+    "product_rule_wrong_end_point": true
+  },
+  "all_ok": true
+}

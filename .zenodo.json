@@ -1,0 +1,50 @@
+{
+  "title": "Functions of bounded s-variation in several variables: atomic decompositions on product grids and Fourier multipliers",
+  "description": "<p>Paper and Lean 4 formalisation. Functions of d variables with values in a Banach space, whose mixed differences over the cells of product grids are uniformly s-summable, are decomposed into absolutely convergent series of step functions on product grids with values bounded in l^tau, for every tau &gt; s. The proof compares product grids with arbitrary packings of boxes. Applications are the R-boundedness of the range of operator-valued functions of this kind, and a symbol in dimension d &ge; 2 which has bounded variation in each variable separately and is not a Fourier multiplier of L^p for p different from 2. These results are verified in Lean. In the paper, but not in Lean, versions in R^d of four multiplier theorems of Deng, Lorist and Veraar are derived, by iteration of their one-dimensional inequality of Rubio de Francia type, for weights satisfying the Muckenhoupt condition on rectangles. For scalar symbols the results on L^p are contained in theorems of Xu (1996) and, with weights, of Król (2014, Theorem C), up to the kind of variation; the theorem of Król also contains end points which are not reached here.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "s-variation",
+    "Vitali variation",
+    "Hardy-Krause variation",
+    "Fourier multipliers",
+    "R-boundedness",
+    "UMD spaces",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2601.04803",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.4310/MRL.2014.v21.n4.a11",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.2140/pjm.1996.176.287",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1214/EJP.v16-951",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.5281/zenodo.25546656",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}
